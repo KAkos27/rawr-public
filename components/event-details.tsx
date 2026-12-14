@@ -13,8 +13,12 @@ export default async function EventDetails({
     <div>
       <ul>
         <li>{event.name}</li>
-        <li>{event.date}</li>
+        <li>Kezdés: {event.event_start}</li>
+        <li>Vége: {event.event_end}</li>
       </ul>
+      {event.description && (
+        <div dangerouslySetInnerHTML={{ __html: event.description }} />
+      )}
       <ol>
         {event.competitors.map((competitor) => (
           <li key={competitor.id}>{competitor.name}</li>

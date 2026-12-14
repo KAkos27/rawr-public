@@ -6,7 +6,7 @@ export default function EventCard({ event }: { event: Event }) {
   return (
     <div>
       <div>{event.name}</div>
-      <div>{event.date}</div>
+      <div>{event.event_start} – {event.event_end}</div>
       <Image
         loading="eager"
         width={200}

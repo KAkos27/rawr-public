@@ -9,7 +9,9 @@ export type Competitor = {
 export type Event = {
   id: number;
   name: string;
-  date: string;
+  event_start: string;
+  event_end: string;
+  description: string | null;
   poster_url: string;
   promo_images: string[];
   event_images: string[];
