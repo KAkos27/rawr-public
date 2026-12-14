@@ -1,7 +1,8 @@
 import Image from "next/image";
-import type { Event } from "./events";
+import type { Event } from "./event-cards";
+import Link from "next/link";
 
-export default function Event({ event }: { event: Event }) {
+export default function EventCard({ event }: { event: Event }) {
   return (
     <div>
       <div>{event.name}</div>
@@ -13,6 +14,7 @@ export default function Event({ event }: { event: Event }) {
         src={`${process.env.BACKEND_URL}${event.poster_url}`}
         alt={event.name}
       />
+      <Link href={`/events/${event.id}`}>Esemény megtekintése</Link>
     </div>
   );
 }
