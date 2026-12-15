@@ -1,12 +1,9 @@
 import EventCard from "@/components/event-card";
 import type { Event } from "@/lib/events";
+import { getEvents } from "@/lib/backend";
 
 export default async function EventCards() {
-  const response = await fetch(`${process.env.BACKEND_URL}/api/events`);
-  if (!response.ok) {
-    throw new Error("Az eseményeket nem sikerült betölteni.");
-  }
-  const events: Event[] = await response.json();
+  const events: Event[] = await getEvents();
 
   if (events.length === 0) {
     return <p className="notice">Jelenleg nincs megjeleníthető esemény.</p>;

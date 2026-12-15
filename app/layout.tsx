@@ -1,7 +1,8 @@
 import Nav from "@/components/nav";
+import Footer from "@/components/footer";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Link from "next/link";
+import { absoluteSiteUrl, getSiteOrigin, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import "./globals.scss";
 
 const geistSans = Geist({
@@ -14,9 +15,31 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteOrigin = getSiteOrigin();
+const brandImage = absoluteSiteUrl("/rawr-logo.png");
+
 export const metadata: Metadata = {
-  title: "RawR Market",
-  description: "RawR Market események és közösség.",
+  ...(siteOrigin ? { metadataBase: new URL(siteOrigin) } : {}),
+  title: {
+    default: "RawR Market | Vintage és Y2K ruhavásár Budapesten",
+    template: "%s | RawR Market",
+  },
+  description: SITE_DESCRIPTION,
+  robots: { index: Boolean(siteOrigin), follow: Boolean(siteOrigin) },
+  openGraph: {
+    type: "website",
+    locale: "hu_HU",
+    siteName: SITE_NAME,
+    title: "RawR Market | Vintage és Y2K ruhavásár Budapesten",
+    description: SITE_DESCRIPTION,
+    ...(brandImage ? { images: [{ url: brandImage, width: 512, height: 512, alt: "RawR Market logó" }] } : {}),
+  },
+  twitter: {
+    card: "summary",
+    title: "RawR Market | Vintage és Y2K ruhavásár Budapesten",
+    description: SITE_DESCRIPTION,
+    ...(brandImage ? { images: [brandImage] } : {}),
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -26,15 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a className="skip-link" href="#main">Ugrás a tartalomra</a>
         <Nav />
         <main id="main">{children}</main>
-        <footer className="site-footer">
-          <div className="container site-footer__inner">
-            <div>
-              <span className="site-footer__name">RawR Market<span>.</span></span>
-              <p>Találkozzunk a következő eseményen.</p>
-            </div>
-            <Link href="/events">Események <span aria-hidden="true">↗</span></Link>
-          </div>
-        </footer>
+        <Footer />
       </body>
     </html>
   );

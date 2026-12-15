@@ -7,6 +7,7 @@ export type Competitor = {
 export type Event = {
   id: number;
   name: string;
+  location?: string;
   event_start: string;
   event_end: string;
   description: string | null;
@@ -31,5 +32,17 @@ export function formatEventDate(value: string): string {
 }
 
 export function imageUrl(path: string): string {
-  return new URL(path, process.env.BACKEND_URL).toString();
+  const match = /^\/web\/image\/(rawr\.event|rawr\.event\.promo\.image|rawr\.event\.image|event\.competitor\.image)\/([1-9]\d*)\/(poster|image)$/.exec(path);
+  if (!match || !Number.isSafeInteger(Number(match[2]))) {
+    throw new Error("Érvénytelen eseménykép-útvonal.");
+  }
+  const kinds: Record<string, string> = {
+    "rawr.event/poster": "poster",
+    "rawr.event.promo.image/image": "promo",
+    "rawr.event.image/image": "gallery",
+    "event.competitor.image/image": "competitor",
+  };
+  const kind = kinds[`${match[1]}/${match[3]}`];
+  if (!kind) throw new Error("Érvénytelen eseménykép-típus.");
+  return `/media/${kind}/${match[2]}`;
 }

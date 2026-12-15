@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import brandMark from "@/app/apple-icon.png";
+import brandMark from "@/public/rawr-logo.png";
 
 export default function Nav() {
   return (
