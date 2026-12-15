@@ -1,8 +1,10 @@
 import EventCard from "@/components/event-card";
 import type { Event } from "@/lib/events";
 import { getEvents } from "@/lib/backend";
+import { io } from "next/cache";
 
 export default async function EventCards() {
+  await io();
   const events: Event[] = await getEvents();
 
   if (events.length === 0) {

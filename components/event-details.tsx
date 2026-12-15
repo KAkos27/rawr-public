@@ -76,8 +76,14 @@ export default async function EventDetails({
       )}
 
       {event.competitors.length > 0 && (
-        <section className="detail-section">
-          <div className="section-heading"><div><p className="eyebrow">Outfit verseny</p><h2>A versenyzők<span>.</span></h2></div></div>
+        <section className="detail-section" id="competitors" aria-labelledby="competitors-heading">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">Outfit verseny</p>
+              <h2 id="competitors-heading">A versenyzők<span>.</span></h2>
+              <p className="vote-status">{event.is_voting_open ? "A szavazás nyitva van." : "A szavazás jelenleg zárva van."}</p>
+            </div>
+          </div>
           <div className="competitor-grid">
             {event.competitors.map((competitor, index) => (
               <article className="competitor-card" key={competitor.id}>
@@ -86,7 +92,19 @@ export default async function EventDetails({
                     <Image src={imageUrl(competitor.images[0])} alt={`${competitor.name} outfitje`} fill unoptimized sizes="(max-width: 700px) 50vw, 25vw" />
                   ) : <span aria-hidden="true">RAWR</span>}
                 </div>
-                <div className="competitor-card__body"><span>#{String(index + 1).padStart(2, "0")}</span><h3>{competitor.name}</h3></div>
+                <div className="competitor-card__body">
+                  <span>#{String(index + 1).padStart(2, "0")}</span>
+                  <h3>{competitor.name}</h3>
+                  {event.is_voting_open && (
+                    <Link
+                      className="competitor-card__vote"
+                      href={`/events/${event.id}/vote/${competitor.id}`}
+                      aria-label={`Szavazok rá: ${competitor.name}`}
+                    >
+                      Szavazok rá <span aria-hidden="true">↗</span>
+                    </Link>
+                  )}
+                </div>
               </article>
             ))}
           </div>

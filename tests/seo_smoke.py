@@ -194,6 +194,7 @@ def run_checks():
         if path == '/events/1':
             assert 'Valódi tesztleírás' in text and 'Budapest, teszt helyszín' in text
             assert '/media/poster/1' in text and '<script>alert("x")</script>' not in text
+            assert '/events/1/vote/5' not in text, 'older API without voting state must not show a vote button'
             assert all(path in text for path in ('/media/promo/11', '/media/gallery/12', '/media/competitor/13'))
             if production:
                 assert html.structured_data[0]['@type'] == 'BreadcrumbList'

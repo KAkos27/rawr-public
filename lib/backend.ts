@@ -27,6 +27,7 @@ function parseEvent(value: unknown): Event {
     typeof event.event_start !== "string" || !Number.isFinite(eventDate(event.event_start).getTime()) ||
     typeof event.event_end !== "string" || !Number.isFinite(eventDate(event.event_end).getTime()) ||
     !(event.description === null || typeof event.description === "string") ||
+    !(event.is_voting_open === undefined || typeof event.is_voting_open === "boolean") ||
     typeof event.poster_url !== "string" ||
     event.poster_url !== `/web/image/rawr.event/${event.id}/poster` ||
     !Array.isArray(event.promo_images) || !Array.isArray(event.event_images) ||

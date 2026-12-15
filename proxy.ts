@@ -12,11 +12,19 @@ export async function proxy(request: NextRequest) {
       return errorPage(503);
     }
   }
-  const id = request.nextUrl.pathname.split("/")[2];
+  const parts = request.nextUrl.pathname.split("/");
+  const id = parts[2];
   if (!isEventId(id)) return errorPage(404);
 
   try {
-    if (!await getEvent(id)) return errorPage(404);
+    const event = await getEvent(id);
+    if (!event) return errorPage(404);
+    if (parts[3] === "vote") {
+      const competitorId = parts[4];
+      if (!isEventId(competitorId) || !event.competitors.some((competitor) => competitor.id === Number(competitorId))) {
+        return errorPage(404);
+      }
+    }
   } catch {
     return errorPage(503);
   }
@@ -42,4 +50,4 @@ function errorPage(status: 404 | 503) {
   );
 }
 
-export const config = { matcher: ["/events", "/events/:id"] };
+export const config = { matcher: ["/events", "/events/:id", "/events/:id/vote/:competitorId"] };

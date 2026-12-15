@@ -11,6 +11,7 @@ export type Event = {
   event_start: string;
   event_end: string;
   description: string | null;
+  is_voting_open?: boolean;
   poster_url: string;
   promo_images: string[];
   event_images: string[];

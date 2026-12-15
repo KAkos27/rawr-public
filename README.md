@@ -48,6 +48,14 @@ Az eredeti Odoo-kép URL-je nem kerül a böngészőbe. A frontend a saját `/me
 
 Az általános Next.js image optimizer belső hálózati engedélyezését eltávolítottuk; az Odoo-képeket jelenleg átalakítás nélkül szolgáljuk ki. Ez egyszerűbb és szűkebb hozzáférést jelent, de a backendből érkező nagy eredeti képek lassíthatják az oldalt. A közösségi megosztásokhoz érdemes később megfelelő méretű saját eseményképeket feltölteni.
 
+## Outfit szavazás
+
+Az esemény API `is_voting_open` értéke alapján a közzétett versenyzőknél megjelenik a szavazás linkje. A kétlépéses űrlap az azonos originű `/api/events/<id>/vote-code` és `/api/events/<id>/vote` útvonalakon keresztül továbbítja a JSON-kéréseket az Odoo-nak. A belső `BACKEND_URL`, az e-mail-cím és a kód nem kerül az oldal URL-jébe; a kódot a böngésző nem tárolja. Az e-mail-cím ideiglenesen a böngésző lapjának `sessionStorage` tárában marad, hogy a látogató az e-mail-appból visszatérhessen, és sikeres szavazáskor törlődik.
+
+A Next.js a kód küldésének vagy a szavazat mentésének elveszett válasza esetén nem állítja, hogy a művelet biztosan meghiúsult. A szerveroldali Odoo-ellenőrzés továbbra is kötelező: csak publikus eseményre és versenyzőre, nyitott szavazásnál lehet szavazni. A backend régebbi verzióján, amely még nem adja vissza a szavazás állapotát, a gombok nem jelennek meg. A szavazóoldal `noindex`, és nem része a sitemapnek.
+
+Lejárt vagy elveszett kód esetén a RawR Market adminisztrátora az esemény **Szavazatok** fülén a még le nem adott kérelmet feloldhatja; ezután a látogató újat kérhet. A feloldás a régi kódot érvényteleníti. A már leadott szavazat nem oldható fel ezzel a művelettel.
+
 ## Ellenőrzés
 
 ```bash
@@ -70,5 +78,13 @@ python3 tests/seo_smoke.py production
 ```
 
 A teszt a 19069-es porton indítja az ideiglenes Odoo-imitációt, és a 13000-es porton futó Next.js-t vizsgálja. Staging esetén az első két parancsnál `SITE_INDEXABLE=false`, a tesztnél pedig `staging` használandó. Az `example.com` kizárólag helyi tesztérték: telepítés előtt a megfelelő környezeti változókkal új buildet kell készíteni.
+
+A szavazási route-ok külön, levélküldés nélküli ellenőrzéséhez staging build után egy terminálban:
+
+```bash
+SITE_INDEXABLE=false BACKEND_URL=http://127.0.0.1:19070 npm run start -- -p 13001 -H 127.0.0.1
+```
+
+Egy másik terminálban: `python3 tests/voting_smoke.py`. Ez a 19070-es porton kizárólag memóriában futó Odoo-imitációt használ; nem küld e-mailt és nem módosít adatbázist. A szerveroldali Odoo-szabályok önálló tesztelését ez nem helyettesíti.
 
 Élesítés előtt ellenőrizendő a végleges domain és a képek elérése, a valós eseményleírások és részletes helyszínek, valamint az indexelési beállítások. A Search Console és a Rich Results Test használata külön, kézi üzemeltetési lépés. Strukturált `Event` adathoz a backendnek megbízható, a részletoldalon is megjelenített helyszín- és címadatokat kellene átadnia; további állapotot, jegyárat vagy szervezői adatot csak akkor szabad szerepeltetni, ha azok ténylegesen rendelkezésre állnak.
