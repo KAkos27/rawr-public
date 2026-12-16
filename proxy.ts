@@ -1,53 +1,46 @@
+import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { getEvent, getEvents, isEventId } from "@/lib/backend";
+import { routing } from "@/i18n/routing";
 
-// Cache Components can stream a 200 shell before notFound() runs. Check public
-// event existence before rendering so missing/unpublished URLs really are 404.
+const intl = createMiddleware(routing);
+
 export async function proxy(request: NextRequest) {
-  if (request.nextUrl.pathname === "/events") {
+  const { pathname } = request.nextUrl;
+  const legacy: Record<string, string> = {
+    "/": "/hu", "/events": "/hu/esemenyek", "/gyik": "/hu/gyik",
+    "/kapcsolat": "/hu/kapcsolat", "/jogi-informaciok": "/hu/jogi-informaciok",
+  };
+  let destination = legacy[pathname];
+  const oldEvent = /^\/events\/([^/]+)(?:\/vote\/([^/]+))?$/.exec(pathname);
+  if (oldEvent) destination = `/hu/esemenyek/${oldEvent[1]}${oldEvent[2] ? `/szavazas/${oldEvent[2]}` : ""}`;
+  if (destination) {
+    const url = request.nextUrl.clone();
+    url.pathname = destination;
+    return NextResponse.redirect(url, 308);
+  }
+
+  const eventPath = /^\/(hu\/esemenyek|en\/events)(?:\/([^/]+)(?:\/(?:szavazas|vote)\/([^/]+))?)?$/.exec(pathname);
+  if (eventPath) {
+    const en = eventPath[1].startsWith("en/");
     try {
-      await getEvents();
-      return NextResponse.next();
-    } catch {
-      return errorPage(503);
-    }
-  }
-  const parts = request.nextUrl.pathname.split("/");
-  const id = parts[2];
-  if (!isEventId(id)) return errorPage(404);
-
-  try {
-    const event = await getEvent(id);
-    if (!event) return errorPage(404);
-    if (parts[3] === "vote") {
-      const competitorId = parts[4];
-      if (!isEventId(competitorId) || !event.competitors.some((competitor) => competitor.id === Number(competitorId))) {
-        return errorPage(404);
+      if (!eventPath[2]) await getEvents(en ? "en" : "hu");
+      else {
+        if (!isEventId(eventPath[2])) return errorPage(404, en);
+        const event = await getEvent(eventPath[2], en ? "en" : "hu");
+        if (!event || (eventPath[3] && (!isEventId(eventPath[3]) || !event.competitors.some(c => c.id === Number(eventPath[3]))))) return errorPage(404, en);
       }
-    }
-  } catch {
-    return errorPage(503);
+    } catch { return errorPage(503, en); }
   }
-  return NextResponse.next();
+  return intl(request);
 }
 
-function errorPage(status: 404 | 503) {
-  const title = status === 404 ? "Az esemény nem található" : "Az esemény átmenetileg nem érhető el";
-  const detail = status === 404
-    ? "Az esemény nem létezik vagy már nem nyilvános."
-    : "Kérjük, próbáld meg újra később.";
-  return new NextResponse(
-    `<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${title} | RawR Market</title><style>body{font-family:system-ui,sans-serif;background:#11110f;color:#f3f0e8;margin:0;padding:clamp(2rem,8vw,7rem)}a{color:#d3ef59}h1{font-size:clamp(2rem,5vw,4rem)}</style></head><body><main><h1>${title}</h1><p>${detail}</p><p><a href="/events">Vissza az eseményekhez</a></p></main></body></html>`,
-    {
-      status,
-      headers: {
-        "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "no-store",
-        "X-Robots-Tag": "noindex",
-        ...(status === 503 ? { "Retry-After": "60" } : {}),
-      },
-    },
-  );
+function errorPage(status: 404 | 503, en: boolean) {
+  const title = en ? (status === 404 ? "Event not found" : "Event temporarily unavailable") : (status === 404 ? "Az esemény nem található" : "Az esemény átmenetileg nem érhető el");
+  const detail = en ? (status === 404 ? "The event does not exist or is no longer public." : "Please try again later.") : (status === 404 ? "Az esemény nem létezik vagy már nem nyilvános." : "Kérjük, próbáld meg újra később.");
+  return new NextResponse(`<!doctype html><html lang="${en ? "en" : "hu"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${title} | RawR Market</title><style>body{font-family:system-ui,sans-serif;background:#11110f;color:#f3f0e8;margin:0;padding:clamp(2rem,8vw,7rem)}a{color:#d3ef59}h1{font-size:clamp(2rem,5vw,4rem)}</style></head><body><main><h1>${title}</h1><p>${detail}</p><p><a href="${en ? "/en/events" : "/hu/esemenyek"}">${en ? "Back to events" : "Vissza az eseményekhez"}</a></p></main></body></html>`, {
+    status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex", ...(status === 503 ? { "Retry-After": "60" } : {}) },
+  });
 }
 
-export const config = { matcher: ["/events", "/events/:id", "/events/:id/vote/:competitorId"] };
+export const config = { matcher: ["/((?!api|media|_next|_vercel|.*\\..*).*)"] };

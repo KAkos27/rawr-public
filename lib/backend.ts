@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { eventDate, imageUrl, type Event } from "@/lib/events";
+import type { AppLocale } from "@/i18n/routing";
 
 const BACKEND_TIMEOUT_MS = 8000;
 
@@ -17,7 +18,7 @@ export function isEventId(id: string): boolean {
   return /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id));
 }
 
-function parseEvent(value: unknown): Event {
+function parseEvent(value: unknown, locale: AppLocale): Event {
   if (!value || typeof value !== "object") throw new Error("Érvénytelen eseményadat.");
   const event = value as Record<string, unknown>;
   if (
@@ -50,7 +51,22 @@ function parseEvent(value: unknown): Event {
       imageUrl(path);
     }
   }
-  return event as Event;
+  const contentLanguage = event.content_language;
+  const availableLanguages = event.available_languages;
+  if (contentLanguage === undefined && availableLanguages === undefined) {
+    // Older Odoo versions always return the original Hungarian content.
+    return { ...event, content_language: "hu", name_language: "hu", description_language: "hu", available_languages: ["hu"] } as unknown as Event;
+  }
+  const nameLanguage = event.name_language ?? contentLanguage;
+  const descriptionLanguage = event.description_language ?? contentLanguage;
+  if ((contentLanguage !== "hu" && contentLanguage !== "en" && contentLanguage !== "mixed") ||
+      (nameLanguage !== "hu" && nameLanguage !== "en") || (descriptionLanguage !== "hu" && descriptionLanguage !== "en") ||
+      !Array.isArray(availableLanguages) ||
+      (availableLanguages.includes(locale) && contentLanguage !== locale) ||
+      availableLanguages.some(language => language !== "hu" && language !== "en")) {
+    throw new Error("Érvénytelen eseménynyelv.");
+  }
+  return { ...event, name_language: nameLanguage, description_language: descriptionLanguage } as unknown as Event;
 }
 
 async function fetchBackend(path: string): Promise<Response> {
@@ -62,21 +78,21 @@ async function fetchBackend(path: string): Promise<Response> {
   });
 }
 
-export async function getEvents(): Promise<Event[]> {
-  const response = await fetchBackend("/api/events");
+export async function getEvents(locale: AppLocale = "hu"): Promise<Event[]> {
+  const response = await fetchBackend(`/api/events?lang=${locale}`);
   if (!response.ok) throw new Error(`Az eseménylista nem érhető el (${response.status}).`);
   const data: unknown = await response.json();
   if (!Array.isArray(data)) throw new Error("Érvénytelen eseménylista.");
-  return data.map(parseEvent);
+  return data.map(item => parseEvent(item, locale));
 }
 
 // React cache only deduplicates calls within one server render, not across requests.
-export const getEvent = cache(async (id: string): Promise<Event | null> => {
+export const getEvent = cache(async (id: string, locale: AppLocale = "hu"): Promise<Event | null> => {
   if (!isEventId(id)) return null;
-  const response = await fetchBackend(`/api/events/${id}`);
+  const response = await fetchBackend(`/api/events/${id}?lang=${locale}`);
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Az esemény nem érhető el (${response.status}).`);
-  const event = parseEvent(await response.json());
+  const event = parseEvent(await response.json(), locale);
   if (String(event.id) !== id) throw new Error("Az eseményazonosító nem egyezik.");
   return event;
 });

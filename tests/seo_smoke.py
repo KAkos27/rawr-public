@@ -164,10 +164,11 @@ def run_checks():
         'https://www.instagram.com/rawr_market_/',
         'https://www.facebook.com/RawrMarket?locale=hu_HU',
     }
-    static_urls = {origin, origin + '/gyik', origin + '/kapcsolat'}
+    static_urls = {origin + path for path in ('/hu', '/en', '/hu/gyik', '/en/faq', '/hu/kapcsolat', '/en/contact')}
+    event_lists = {origin + '/hu/esemenyek', origin + '/en/events'}
     titles = []
     descriptions = []
-    for path in ('/', '/events', '/events/1', '/gyik', '/kapcsolat'):
+    for path in ('/hu', '/hu/esemenyek', '/hu/esemenyek/1', '/hu/gyik', '/hu/kapcsolat'):
         status, headers, text, html = page(path)
         assert status == 200 and html.titles and html.meta.get('description'), path
         titles.append(''.join(html.titles))
@@ -176,7 +177,7 @@ def run_checks():
         assert '<title>' in head and 'name="description"' in head, path
         assert '127.0.0.1:19069' not in text, path
         hrefs = {link.get('href') for link in html.anchors}
-        assert {'/', '/events', '/gyik', '/kapcsolat', '/jogi-informaciok'} | social_urls <= hrefs, (path, hrefs)
+        assert {'/hu', '/hu/esemenyek', '/hu/gyik', '/hu/kapcsolat', '/hu/jogi-informaciok'} | social_urls <= hrefs, (path, hrefs)
         assert 'mailto:rawrmarket24@gmail.com' in hrefs, path
         for link in html.anchors:
             if link.get('target') == '_blank':
@@ -191,24 +192,24 @@ def run_checks():
             assert any('noindex' in value for value in html.meta.get('robots', [])), path
             assert 'noindex' in headers.get('X-Robots-Tag', ''), path
             assert not canonical, (path, canonical)
-        if path == '/events/1':
+        if path == '/hu/esemenyek/1':
             assert 'Valódi tesztleírás' in text and 'Budapest, teszt helyszín' in text
             assert '/media/poster/1' in text and '<script>alert("x")</script>' not in text
-            assert '/events/1/vote/5' not in text, 'older API without voting state must not show a vote button'
+            assert '/hu/esemenyek/1/szavazas/5' not in text, 'older API without voting state must not show a vote button'
             assert all(path in text for path in ('/media/promo/11', '/media/gallery/12', '/media/competitor/13'))
             if production:
                 assert html.structured_data[0]['@type'] == 'BreadcrumbList'
                 assert html.structured_data[0]['itemListElement'][-1]['name'].startswith('Vintage </script>')
                 assert origin + '/media/poster/1' in html.meta.get('og:image', [])
                 assert not any(item.get('@type') == 'Event' for item in html.structured_data)
-        if path == '/' and production:
+        if path == '/hu' and production:
             assert html.structured_data[0]['@graph'][0]['@type'] == 'WebSite'
             organization = html.structured_data[0]['@graph'][1]
             assert organization['@type'] == 'Organization' and set(organization['sameAs']) == social_urls
             assert organization['email'] == 'rawrmarket24@gmail.com'
-        if path == '/gyik':
+        if path == '/hu/gyik':
             assert 'Mi az a RawR Market?' in text and 'Hol találom az eseményeket?' in text
-        if path == '/kapcsolat':
+        if path == '/hu/kapcsolat':
             assert 'Instagram' in text and 'Facebook' in text and 'rawrmarket24@gmail.com' in text
         print('OK', path)
 
@@ -217,12 +218,12 @@ def run_checks():
     status, _, robots = get('/robots.txt')
     assert status == 200 and b'Allow: /' in robots
     assert (b'Sitemap: https://example.com/sitemap.xml' in robots) == production
-    assert set(sitemap_urls()) == (static_urls | {origin + '/events', origin + '/events/1'} if production else set())
-    status, _, text, legal = page('/jogi-informaciok')
+    assert set(sitemap_urls()) == (static_urls | event_lists | {origin + '/hu/esemenyek/1'} if production else set())
+    status, _, text, legal = page('/hu/jogi-informaciok')
     assert status == 200 and 'részletes jogi dokumentumok jelenleg nem állnak rendelkezésre' in text
     assert any('noindex' in value for value in legal.meta.get('robots', []))
-    assert origin + '/jogi-informaciok' not in sitemap_urls()
-    for path in ('/events/2', '/events/0', '/events/001', '/events/not-an-id', '/definitely-missing'):
+    assert origin + '/hu/jogi-informaciok' not in sitemap_urls()
+    for path in ('/hu/esemenyek/2', '/hu/esemenyek/0', '/hu/esemenyek/001', '/hu/esemenyek/not-an-id', '/hu/definitely-missing'):
         status, headers, _, html = page(path)
         assert status == 404, (path, status)
         assert 'noindex' in headers.get('X-Robots-Tag', '') or any('noindex' in x for x in html.meta.get('robots', []))
@@ -244,20 +245,20 @@ def run_checks():
     assert not state.get('redirect_followed'), 'image proxy followed an upstream redirect'
 
     state['mode'] = 'edited'
-    status, _, text, html = page('/events/1')
+    status, _, text, html = page('/hu/esemenyek/1')
     assert status == 200 and 'Frissített esemény' in text and any('Frissített esemény' in x for x in html.titles)
-    assert 'Frissített esemény' in page('/events')[2]
+    assert 'Frissített esemény' in page('/hu/esemenyek')[2]
     state['mode'] = 'unpublished'
-    assert get('/events/1')[0] == 404 and origin + '/events/1' not in sitemap_urls()
+    assert get('/hu/esemenyek/1')[0] == 404 and origin + '/hu/esemenyek/1' not in sitemap_urls()
     assert get('/media/poster/1')[0] == 404
     if production:
         state['mode'] = 'detailfail'
-        assert set(sitemap_urls()) == static_urls | {origin + '/events'} and get('/events/1')[0] == 503
+        assert set(sitemap_urls()) == static_urls | event_lists and get('/hu/esemenyek/1')[0] == 503
     state['mode'] = 'malformed'
-    assert get('/events/1')[0] == 503 and get('/events')[0] == 503
+    assert get('/hu/esemenyek/1')[0] == 503 and get('/hu/esemenyek')[0] == 503
     assert set(sitemap_urls()) == (static_urls if production else set())
     state['mode'] = 'fail'
-    assert get('/events/1')[0] == 503 and get('/events')[0] == 503
+    assert get('/hu/esemenyek/1')[0] == 503 and get('/hu/esemenyek')[0] == 503
     assert set(sitemap_urls()) == (static_urls if production else set())
     assert get('/media/poster/1')[0] in (502, 503)
     print('OK robots, sitemap, 404, image restrictions, freshness and backend outage')

@@ -1,30 +1,32 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import VoteForm from "@/components/vote-form";
 
 export default function VoteExperience({
-  eventId, eventName, competitorId, competitorName, competitorImage, isVotingOpen,
+  eventId, eventName, eventNameLanguage, competitorId, competitorName, competitorImage, isVotingOpen,
 }: {
   eventId: number;
   eventName: string;
+  eventNameLanguage: "hu" | "en";
   competitorId: number;
   competitorName: string;
   competitorImage: string | null;
   isVotingOpen: boolean;
 }) {
   const [submitted, setSubmitted] = useState(false);
+  const t = useTranslations("Vote");
+  const eventHref = { pathname: "/events/[id]" as const, params: { id: String(eventId) }, hash: "competitors" };
 
   return (
     <div className="vote-layout">
       <div className="vote-intro">
-        <p className="eyebrow"><span /> OUTFIT VERSENY</p>
-        <h1>{submitted ? "Szavazatod" : "Szavazz rá"}<span>.</span></h1>
-        <p>{submitted
-          ? "Köszönjük, hogy részt vettél az outfit verseny szavazásán."
-          : "Erősítsd meg az e-mail-címed, és add le a szavazatodat az esemény egyik versenyzőjére."}</p>
+        <p className="eyebrow"><span /> {t("contest")}</p>
+        <h1>{t(submitted ? "yourVote" : "voteFor")}<span>.</span></h1>
+        <p>{t(submitted ? "thanksIntro" : "intro")}</p>
         <div className="vote-selection">
           <div className="vote-selection__image">
             {competitorImage ? (
@@ -32,10 +34,10 @@ export default function VoteExperience({
             ) : <span aria-hidden="true">R</span>}
           </div>
           <div className="vote-selection__details">
-            <span>{submitted ? "A szavazatod" : "A választásod"}</span>
+            <span>{t(submitted ? "yourSubmitted" : "yourSelection")}</span>
             <strong>{competitorName}</strong>
-            <span>{eventName}</span>
-            {!submitted && isVotingOpen && <Link href={`/events/${eventId}#competitors`}>Választás módosítása</Link>}
+            <span lang={eventNameLanguage}>{eventName}</span>
+            {!submitted && isVotingOpen && <Link href={eventHref}>{t("change")}</Link>}
           </div>
         </div>
       </div>
@@ -43,10 +45,10 @@ export default function VoteExperience({
         <VoteForm eventId={eventId} competitorId={competitorId} competitorName={competitorName} onSuccess={() => setSubmitted(true)} />
       ) : (
         <div className="vote-panel">
-          <p className="eyebrow">A szavazás zárva</p>
-          <h2>Most nem lehet szavazni.</h2>
-          <p>Az esemény oldalán megnézheted a versenyzőket és a további részleteket.</p>
-          <Link className="text-link" href={`/events/${eventId}#competitors`}>Vissza az eseményhez <span aria-hidden="true">→</span></Link>
+          <p className="eyebrow">{t("closed")}</p>
+          <h2>{t("cannotVote")}</h2>
+          <p>{t("closedHelp")}</p>
+          <Link className="text-link" href={eventHref}>{t("back")} <span aria-hidden="true">→</span></Link>
         </div>
       )}
     </div>

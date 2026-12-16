@@ -6,17 +6,20 @@ import { absoluteSiteUrl } from "@/lib/site";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Never bake an Odoo response into the build or serve old published IDs.
   await connection();
-  const home = absoluteSiteUrl("/");
+  const home = absoluteSiteUrl("/hu");
   if (!home) return [];
 
   const entries: MetadataRoute.Sitemap = [
-    { url: home },
-    { url: absoluteSiteUrl("/gyik")! },
-    { url: absoluteSiteUrl("/kapcsolat")! },
+    ...[["/hu", "/en"], ["/hu/gyik", "/en/faq"], ["/hu/kapcsolat", "/en/contact"]].flatMap(([hu, en]) => [
+      { url: absoluteSiteUrl(hu)!, alternates: { languages: { hu: absoluteSiteUrl(hu)!, en: absoluteSiteUrl(en)! } } },
+      { url: absoluteSiteUrl(en)!, alternates: { languages: { hu: absoluteSiteUrl(hu)!, en: absoluteSiteUrl(en)! } } },
+    ]),
   ];
   try {
     const events = await getEvents();
-    entries.push({ url: absoluteSiteUrl("/events")! });
+    const huEvents = absoluteSiteUrl("/hu/esemenyek")!;
+    const enEvents = absoluteSiteUrl("/en/events")!;
+    entries.push({ url: huEvents, alternates: { languages: { hu: huEvents, en: enEvents } } }, { url: enEvents, alternates: { languages: { hu: huEvents, en: enEvents } } });
     // The detail endpoint is the source of truth for publication and renderability.
     // Bound concurrency so generating a sitemap cannot flood Odoo.
     const ids = [...new Set(events.map((event) => event.id))];
@@ -26,7 +29,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       );
       for (const result of results) {
         if (result.status === "fulfilled" && result.value) {
-          entries.push({ url: absoluteSiteUrl(`/events/${result.value.id}`)! });
+          const hu = absoluteSiteUrl(`/hu/esemenyek/${result.value.id}`)!;
+          const en = absoluteSiteUrl(`/en/events/${result.value.id}`)!;
+          if (result.value.available_languages.includes("hu") && result.value.available_languages.includes("en")) {
+            const alternates = { languages: { hu, en } };
+            entries.push({ url: hu, alternates }, { url: en, alternates });
+          } else if (result.value.available_languages.includes("hu")) {
+            entries.push({ url: hu });
+          } else if (result.value.available_languages.includes("en")) {
+            entries.push({ url: en });
+          }
         } else if (result.status === "rejected") {
           console.error("Sitemap: egy esemény részletei nem érhetők el.");
         }

@@ -1,6 +1,24 @@
 # RawR Market frontend
 
-Magyar nyelvű Next.js App Router frontend. Az események és a hozzájuk tartozó képek a `rawr_market` Odoo-modul publikus API-jából származnak.
+Magyar és angol nyelvű Next.js App Router frontend `next-intl` használatával. Az események és a hozzájuk tartozó képek a `rawr_market` Odoo-modul publikus API-jából származnak.
+
+## Nyelvek és útvonalak
+
+Az alapnyelv a magyar. A `/` tartósan a `/hu` címre irányít; a nyelv a közvetlenül elérhető URL része. A régi, nyelv nélküli útvonalak 308-as átirányítással vezetnek a megfelelő magyar változatra. A felület szövegei a `messages/hu.json` és `messages/en.json` fájlban, az útvonalak az `i18n/routing.ts` fájlban találhatók.
+
+| Régi cím | Magyar | Angol |
+| --- | --- | --- |
+| `/` | `/hu` | `/en` |
+| `/events` | `/hu/esemenyek` | `/en/events` |
+| `/events/<id>` | `/hu/esemenyek/<id>` | `/en/events/<id>` |
+| `/events/<id>/vote/<competitorId>` | `/hu/esemenyek/<id>/szavazas/<competitorId>` | `/en/events/<id>/vote/<competitorId>` |
+| `/gyik` | `/hu/gyik` | `/en/faq` |
+| `/kapcsolat` | `/hu/kapcsolat` | `/en/contact` |
+| `/jogi-informaciok` | `/hu/jogi-informaciok` | `/en/legal-information` |
+
+Az Odoo `rawr_market` 20.0.1.0.3 verziójától az esemény neve és leírása fordítható. A `?lang=hu` vagy `?lang=en` paramétert elfogadó API mezőnként a kért fordítást, ennek hiányában a másik nyelvű tartalmat adja vissza. A `name_language`, `description_language`, `content_language` és `available_languages` jelzik a tényleges tartalmat és a teljes nyelvi változatokat. A régebbi API-k magyar fallbackként működnek. A részleges fallbacket a felület jelzi; az ilyen nyelvi részletoldal `noindex`, és nem kerül a sitemapbe vagy `hreflang` kapcsolatba. A teljes változatok kölcsönös `hreflang` kapcsolatot kapnak. A helyszín és a versenyzők neve nem fordított mező. A szavazási kódot tartalmazó e-mail jelenleg magyar nyelvű.
+
+Az Odoo-modul frissítésekor a migráció a meglévő eseményneveket és leírásokat magyar változatként is megőrzi, mivel az Odoo a korábbi értéket technikailag az `en_US` alapnyelvhez rendeli. Mivel az azonos magyar és angol érték nem különböztethető meg biztosan az Odoo automatikusan másolt alapértékétől, a rendszer ezt konzervatívan magyar tartalomként kezeli: az azonos angol érték önmagában nem bizonyít teljes angol fordítást. Az adminisztrációban a magyar és angol nyelvnek aktívnak kell lennie. A jogi oldal csak a dokumentumok hiányát jelzi, nem jóváhagyott fordítás; mindkét nyelven `noindex`.
 
 ## Helyi fejlesztés
 
@@ -29,14 +47,16 @@ A Next.js statikus metadata- és robots-kimenetet is készít **build közben**,
 ### Teszt és éles működés
 
 - **Teszt:** az oldalak `noindex, nofollow` metaadatot adnak, a válaszok — a statikus és eseményképek is — `X-Robots-Tag` fejlécet kapnak. A `robots.txt` engedi a feltérképezést, hogy a kereső elolvashassa a `noindex` jelzést; nem hirdet sitemapet, és a sitemap nem tartalmaz URL-eket. A `noindex` nem hozzáférés-védelem.
-- **Éles:** a főoldal, a GYIK, a kapcsolatoldal, az eseménylista és a publikus események saját, abszolút canonical URL-t kapnak. A `robots.txt` a sitemapre mutat. Az átmeneti jogi információk oldala `noindex`, és nem szerepel a sitemapben. A nem létező és nem publikált események 404-esek, `noindex` jelzéssel. A nem kanonikus vagy hibás eseményazonosítókat nem irányítjuk át másik eseményre.
+- **Éles:** a főoldal, a GYIK, a kapcsolatoldal, az eseménylista és a publikus események saját, abszolút canonical URL-t kapnak. A két nyelv megfelelő statikus oldalait kölcsönös `hreflang` kapcsolja össze. A `robots.txt` a sitemapre mutat. Az átmeneti jogi információk oldala `noindex`, és nem szerepel a sitemapben. A nem létező és nem publikált események 404-esek, `noindex` jelzéssel. A nem kanonikus vagy hibás eseményazonosítókat nem irányítjuk át másik eseményre.
 - Az Odoo admin külön domainjének indexelési és hozzáférési szabályait azon a szolgáltatáson külön kell ellenőrizni; a frontend nem állítja át.
 
 ## Események, sitemap és frissesség
 
-Az `/events/<id>` URL stabil, a cím változtatása nem módosítja. A lista és az egyedi oldal is kizárólag az Odoo publikus API-jából származó adatokat használja; a múltbeli publikált események elérhetők maradnak. A backend nevet, kezdést, véget, HTML-leírást, képútvonalakat, valamint a frissített Odoo-kódban helyszínt is ad át. A helyszín egyszerű szöveg: nem bizonyítja önmagában a Google eseményjelöléséhez szükséges részletes címet, ezért egyelőre nem készül `Event` JSON-LD. Régebbi backenddel a helyszín átmenetileg hiányozhat az oldalról.
+A `/hu/esemenyek/<id>` és `/en/events/<id>` URL-ekben az azonosító stabil, a cím változtatása nem módosítja. A lista és az egyedi oldal is kizárólag az Odoo publikus API-jából származó adatokat használja; a múltbeli publikált események elérhetők maradnak. A backend nevet, kezdést, véget, HTML-leírást, képútvonalakat, valamint a frissített Odoo-kódban helyszínt is ad át. A helyszín egyszerű szöveg: nem bizonyítja önmagában a Google eseményjelöléséhez szükséges részletes címet, ezért egyelőre nem készül `Event` JSON-LD. Régebbi backenddel a helyszín átmenetileg hiányozhat az oldalról.
 
-Az eseménylista, a részletes esemény, a sitemap eseményadatai és a képek **kérésenként, `no-store` módban** érkeznek az Odoo-tól. Ez az alacsony forgalmú kezdeti üzemhez egyszerű, friss megoldás, de az Odoo-t minden látogatás terheli; később indokolt lehet szabályozott cache és publikáláskor történő invalidálás. Egy renderen belül a metadata és az oldaltartalom ugyanazt a lekérést újra felhasználhatja. Az eseményoldalak előzetes ellenőrzése külön Odoo-kérést jelent: erre a Cache Components streamingje mellett a tényleges 404-es státuszhoz van szükség.
+Az eseménylista, a részletes esemény, a sitemap eseményadatai és a képek **kérésenként, `no-store` módban** érkeznek az Odoo-tól. A lekérési URL és a renderen belüli deduplikáció kulcsa tartalmazza a nyelvet. Ez az alacsony forgalmú kezdeti üzemhez egyszerű, friss megoldás, de az Odoo-t minden látogatás terheli; később indokolt lehet szabályozott cache és publikáláskor történő invalidálás. Egy renderen belül a metadata és az oldaltartalom ugyanazt a lekérést újra felhasználhatja. Az eseményoldalak előzetes ellenőrzése külön Odoo-kérést jelent: erre a Cache Components streamingje mellett a tényleges 404-es státuszhoz van szükség.
+
+A főoldali következő esemény blokk ugyanezt a publikus listát kéri le minden oldalkéréskor, és a kezdési idő szerint választ a még el nem kezdődött események közül. Az Odoo UTC-időpontjai Budapest időzónájában jelennek meg; ha csak dátum érkezik, a mai nap még szerepelhet, és időpont nem jelenik meg. Az új vagy módosított esemény a következő szerveroldali lekéréskor megjelenhet; egy már megnyitott lap nem frissül automatikusan. Odoo-hiba esetén a főoldal megmarad, és a blokk külön átmeneti hibaüzenetet mutat.
 
 A Next.js a dinamikus metaadatokat minden kliensnél megvárja, hogy a canonical és a megosztási adatok a kezdeti HTML `<head>` részébe kerüljenek. Emiatt az eseményoldalak első válasza a backend válaszidejétől is függ.
 
@@ -52,6 +72,8 @@ Az általános Next.js image optimizer belső hálózati engedélyezését eltá
 
 Az esemény API `is_voting_open` értéke alapján a közzétett versenyzőknél megjelenik a szavazás linkje. A kétlépéses űrlap az azonos originű `/api/events/<id>/vote-code` és `/api/events/<id>/vote` útvonalakon keresztül továbbítja a JSON-kéréseket az Odoo-nak. A belső `BACKEND_URL`, az e-mail-cím és a kód nem kerül az oldal URL-jébe; a kódot a böngésző nem tárolja. Az e-mail-cím ideiglenesen a böngésző lapjának `sessionStorage` tárában marad, hogy a látogató az e-mail-appból visszatérhessen, és sikeres szavazáskor törlődik.
 
+A `rawr_market` 20.0.1.0.4 verziójától egyszerre csak egy eseménynél lehet nyitott szavazás, ezt adatbázisindex is biztosítja. Az új szavazás megnyitása előtt a korábbit az adminnak le kell zárnia. Ha a frissítés előtt több nyitott szavazás van, a migráció nem módosítja őket automatikusan: előbb legfeljebb egy kivételével le kell zárni őket. A navigáció feletti szalag a nyitott, publikus esemény versenyzőihez vezet, és nem dátumhoz kötött. A szavazás lezárása után az oldal betöltésekor, illetve legkésőbb 60 másodpercen belül, vagy a lapra visszatérve eltűnik. Backendhiba vagy több nyitott publikus szavazat esetén a szalag nem jelenik meg. A `/api/voting-banner` státusza `no-store`; a böngésző látható lapon 60 másodpercenként ellenőrzi.
+
 A Next.js a kód küldésének vagy a szavazat mentésének elveszett válasza esetén nem állítja, hogy a művelet biztosan meghiúsult. A szerveroldali Odoo-ellenőrzés továbbra is kötelező: csak publikus eseményre és versenyzőre, nyitott szavazásnál lehet szavazni. A backend régebbi verzióján, amely még nem adja vissza a szavazás állapotát, a gombok nem jelennek meg. A szavazóoldal `noindex`, és nem része a sitemapnek.
 
 Lejárt vagy elveszett kód esetén a RawR Market adminisztrátora az esemény **Szavazatok** fülén a még le nem adott kérelmet feloldhatja; ezután a látogató újat kérhet. A feloldás a régi kódot érvényteleníti. A már leadott szavazat nem oldható fel ezzel a művelettel.
@@ -63,6 +85,8 @@ npm run lint
 npx tsc --noEmit --incremental false
 npm run build
 ```
+
+A főoldali eseményblokk ellenőrzéséhez `BACKEND_URL=http://127.0.0.1:19071` beállítással futó frontend és a `python3 tests/upcoming_smoke.py` parancs szükséges; a teszt saját, kizárólag helyi Odoo-helyettesítőt indít.
 
 Az izolált SEO-smoke teszt nem használ éles Odoo-adatbázist, csak egy ideiglenes, helyi Odoo-imitációt. Például éles indexelést szimulálva:
 
@@ -86,5 +110,7 @@ SITE_INDEXABLE=false BACKEND_URL=http://127.0.0.1:19070 npm run start -- -p 1300
 ```
 
 Egy másik terminálban: `python3 tests/voting_smoke.py`. Ez a 19070-es porton kizárólag memóriában futó Odoo-imitációt használ; nem küld e-mailt és nem módosít adatbázist. A szerveroldali Odoo-szabályok önálló tesztelését ez nem helyettesíti.
+
+A két nyelv, az átirányítások és a nyelvi SEO ellenőrzéséhez ugyanazzal a 13001-es Next szerverrel előbb indítsd el külön terminálban a fixture-t: `python3 tests/voting_smoke.py --serve`, majd futtasd a `python3 tests/i18n_smoke.py` parancsot. Éles indexelést szimuláló build és start esetén a teszt `--production` kapcsolóval futtatható. A kétféle buildnél a környezeti változók egyezzenek a szerver induláskori értékeivel.
 
 Élesítés előtt ellenőrizendő a végleges domain és a képek elérése, a valós eseményleírások és részletes helyszínek, valamint az indexelési beállítások. A Search Console és a Rich Results Test használata külön, kézi üzemeltetési lépés. Strukturált `Event` adathoz a backendnek megbízható, a részletoldalon is megjelenített helyszín- és címadatokat kellene átadnia; további állapotot, jegyárat vagy szervezői adatot csak akkor szabad szerepeltetni, ha azok ténylegesen rendelkezésre állnak.

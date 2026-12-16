@@ -1,19 +1,21 @@
 """Local-only voting flow checks with an in-memory Odoo stand-in; no email is sent."""
 
 import json
+import os
 import re
 import sys
 import threading
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 SITE = 'http://127.0.0.1:13001'
-state = {'open': True, 'votes': {}, 'requests': []}
+state = {'open': True, 'extra_open': False, 'fail': False, 'votes': {}, 'requests': []}
 event = {
     'id': 1, 'name': 'Teszt esemény', 'location': 'Budapest',
-    'event_start': '2026-12-24T22:00:00', 'event_end': '2026-12-25T02:00:00',
+    # Voting stays open until the administrator closes it, even for an old event.
+    'event_start': '2020-12-24T22:00:00', 'event_end': '2020-12-25T02:00:00',
     'description': None, 'poster_url': '/web/image/rawr.event/1/poster',
     'promo_images': [], 'event_images': [],
     'competitors': [
@@ -34,9 +36,40 @@ class MockOdoo(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlsplit(self.path).path
+        if path in ('/__test__/open', '/__test__/close'):
+            state['open'] = path.endswith('/open')
+            return self.send_json(200, {'open': state['open']})
+        if state['fail']:
+            return self.send_json(503, {'error': 'unavailable'})
         current = {**event, 'is_voting_open': state['open']}
+        if os.environ.get('RAWR_FIXTURE_TRANSLATED') == '1':
+            language = parse_qs(urlsplit(self.path).query).get('lang', ['hu'])[0]
+            current.update({
+                'available_languages': ['hu', 'en'],
+                'content_language': language,
+                'name': 'Test event' if language == 'en' else 'Teszt esemény',
+                'description': '<p>English description</p>' if language == 'en' else '<p>Magyar leírás</p>',
+            })
+        elif os.environ.get('RAWR_FIXTURE_TRANSLATED') == 'en-only':
+            current.update({
+                'available_languages': ['en'], 'content_language': 'en',
+                'name_language': 'en', 'description_language': 'en',
+                'name': 'Test event', 'description': '<p>English description</p>',
+            })
+        elif os.environ.get('RAWR_FIXTURE_TRANSLATED') == 'mixed':
+            language = parse_qs(urlsplit(self.path).query).get('lang', ['hu'])[0]
+            current.update({
+                'available_languages': ['hu'],
+                'content_language': 'mixed' if language == 'en' else 'hu',
+                'name_language': language, 'description_language': 'hu',
+                'name': 'Test event' if language == 'en' else 'Teszt esemény',
+                'description': '<p>Magyar leírás</p>',
+            })
         if path == '/api/events':
-            return self.send_json(200, [current])
+            events = [current]
+            if state['extra_open']:
+                events.append({**current, 'id': 2, 'poster_url': '/web/image/rawr.event/2/poster'})
+            return self.send_json(200, events)
         if path == '/api/events/1':
             return self.send_json(200, current)
         return self.send_json(404, {'error': 'missing'})
@@ -101,23 +134,38 @@ def post(path, value, content_type='application/json'):
 
 
 def run_checks():
-    status, _, page = get('/events/1')
-    assert status == 200 and b'/events/1/vote/5' in page and b'/events/1/vote/6' in page, 'open vote button missing'
+    status, headers, body = get('/api/voting-banner')
+    assert status == 200 and headers['Cache-Control'] == 'no-store' and json.loads(body)['eventId'] == 1
+    hu_page = get('/hu')[2]
+    en_page = get('/en')[2]
+    assert b'class="voting-banner"' in hu_page and 'Nyitva az outfitverseny szavazása!'.encode() in hu_page
+    assert b'class="voting-banner"' in en_page and b'Outfit contest voting is open!' in en_page
+    state['extra_open'] = True
+    assert json.loads(get('/api/voting-banner')[2])['eventId'] is None, 'ambiguous open votes must not be advertised'
+    state['extra_open'] = False
+    state['fail'] = True
+    assert get('/api/voting-banner')[0] == 503
+    assert get('/hu')[0] == 200 and b'class="voting-banner"' not in get('/hu')[2]
+    state['fail'] = False
+    status, _, page = get('/hu/esemenyek/1')
+    assert status == 200 and b'/hu/esemenyek/1/szavazas/5' in page and b'/hu/esemenyek/1/szavazas/6' in page, 'open vote button missing'
     if '--production' in sys.argv:
         robots = re.search(rb'<meta name="robots" content="([^"]+)"', page)
         assert robots and b'noindex' not in robots.group(1), 'public event should remain indexable'
-    status, _, page = get('/events/1/vote/5')
+    status, _, page = get('/hu/esemenyek/1/szavazas/5')
     robots = re.search(rb'<meta name="robots" content="([^"]+)"', page)
     assert status == 200 and robots and b'noindex' in robots.group(1) and 'Teszt versenyző'.encode() in page
     assert b'127.0.0.1:19070' not in page
     assert b'method="post"' in page, 'form must not put email or code into a URL without JavaScript'
     assert b'/vote/' not in get('/sitemap.xml')[2], 'voting form must not appear in sitemap'
-    assert get('/events/1/vote/999')[0] == 404
-    assert get('/events/2/vote/5')[0] == 404
+    assert get('/hu/esemenyek/1/szavazas/999')[0] == 404
+    assert get('/hu/esemenyek/2/szavazas/5')[0] == 404
 
     state['open'] = False
-    assert b'/events/1/vote/5' not in get('/events/1')[2], 'closed vote button visible'
-    assert 'Most nem lehet szavazni'.encode() in get('/events/1/vote/5')[2]
+    assert json.loads(get('/api/voting-banner')[2])['eventId'] is None
+    assert b'class="voting-banner"' not in get('/hu')[2]
+    assert b'/hu/esemenyek/1/szavazas/5' not in get('/hu/esemenyek/1')[2], 'closed vote button visible'
+    assert 'Most nem lehet szavazni'.encode() in get('/hu/esemenyek/1/szavazas/5')[2]
     assert post('/api/events/1/vote-code', {'email': 'closed@example.com'})[2]['error_code'] == 'VOTING_UNAVAILABLE'
     state['open'] = True
 
