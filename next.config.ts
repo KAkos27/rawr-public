@@ -10,6 +10,17 @@ const nextConfig: NextConfig = {
   skipProxyUrlNormalize: true,
   // Keep canonical and social metadata in the initial head for all crawlers.
   htmlLimitedBots: /.*/,
+  async redirects() {
+    return [
+      { source: "/", destination: "/hu", permanent: true },
+      { source: "/events", destination: "/hu/esemenyek", permanent: true },
+      { source: "/events/:id/vote/:competitorId", destination: "/hu/esemenyek/:id/szavazas/:competitorId", permanent: true },
+      { source: "/events/:id", destination: "/hu/esemenyek/:id", permanent: true },
+      { source: "/gyik", destination: "/hu/gyik", permanent: true },
+      { source: "/kapcsolat", destination: "/hu/kapcsolat", permanent: true },
+      { source: "/jogi-informaciok", destination: "/hu/jogi-informaciok", permanent: true },
+    ];
+  },
   async headers() {
     return getSiteOrigin() ? [] : [{
       source: "/:path*",

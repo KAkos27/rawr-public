@@ -20,9 +20,9 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 opener = urllib.request.build_opener(NoRedirect)
 
 
-def get(path):
+def get(path, extra_headers=None):
     try:
-        response = opener.open(urllib.request.Request(SITE + path, headers={'User-Agent': 'Googlebot'}), timeout=30)
+        response = opener.open(urllib.request.Request(SITE + path, headers={'User-Agent': 'Googlebot', **(extra_headers or {})}), timeout=30)
     except urllib.error.HTTPError as error:
         response = error
     with response:
@@ -68,6 +68,11 @@ for source, target in {
 }.items():
     status, headers, _ = get(source + '?ref=test')
     assert status == 308 and headers['Location'].endswith(target + '?ref=test'), (source, status, headers)
+    status, headers, _ = get(source + '?ref=test', {
+        'Host': 'rawr-market.example', 'X-Forwarded-Proto': 'https',
+    })
+    location = headers.get('Location', '')
+    assert status == 308 and location == target + '?ref=test', (source, status, location)
 
 for path, locale, text, counterpart in [
     ('/hu', 'hu', 'Közösség. Stílus. Események.', '/en'),

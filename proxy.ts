@@ -7,19 +7,6 @@ const intl = createMiddleware(routing);
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const legacy: Record<string, string> = {
-    "/": "/hu", "/events": "/hu/esemenyek", "/gyik": "/hu/gyik",
-    "/kapcsolat": "/hu/kapcsolat", "/jogi-informaciok": "/hu/jogi-informaciok",
-  };
-  let destination = legacy[pathname];
-  const oldEvent = /^\/events\/([^/]+)(?:\/vote\/([^/]+))?$/.exec(pathname);
-  if (oldEvent) destination = `/hu/esemenyek/${oldEvent[1]}${oldEvent[2] ? `/szavazas/${oldEvent[2]}` : ""}`;
-  if (destination) {
-    const url = request.nextUrl.clone();
-    url.pathname = destination;
-    return NextResponse.redirect(url, 308);
-  }
-
   const eventPath = /^\/(hu\/esemenyek|en\/events)(?:\/([^/]+)(?:\/(?:szavazas|vote)\/([^/]+))?)?$/.exec(pathname);
   if (eventPath) {
     const en = eventPath[1].startsWith("en/");
