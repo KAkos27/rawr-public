@@ -22,6 +22,10 @@ export default async function UpcomingEvent({ locale }: { locale: AppLocale }) {
   const dateTime = event && (dateOnly ? event.event_start : eventDate(event.event_start).toISOString());
   return <section className="container upcoming-event" aria-labelledby="upcoming-event-heading">
     <div className="upcoming-event__frame">
+      <div className="upcoming-event__window-header" aria-hidden="true">
+        <span>upcoming_event / preview.exe</span>
+        <span>— □ ×</span>
+      </div>
       <div className="upcoming-event__content">
         <p className="upcoming-event__label"><span aria-hidden="true">✳</span> {t("label")}</p>
         {event ? <>
