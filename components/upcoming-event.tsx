@@ -27,7 +27,7 @@ export default async function UpcomingEvent({ locale }: { locale: AppLocale }) {
         <span>— □ ×</span>
       </div>
       <div className="upcoming-event__content">
-        <p className="upcoming-event__label"><span aria-hidden="true">✳</span> {t("label")}</p>
+        <p className="upcoming-event__label"><span aria-hidden="true">&#x2733;&#xFE0E;</span> {t("label")}</p>
         {event ? <>
           <h2 id="upcoming-event-heading" lang={event.name_language}>{event.name}<span>.</span></h2>
           <div className="upcoming-event__facts">
@@ -36,12 +36,12 @@ export default async function UpcomingEvent({ locale }: { locale: AppLocale }) {
           </div>
           {event.name_language !== locale && <p className="upcoming-event__note">{fallback("notice")}</p>}
           <Link className="button button--primary upcoming-event__cta" href={{ pathname: "/events/[id]", params: { id: String(event.id) } }}>
-            {t("details")} <span aria-hidden="true">↗</span>
+            {t("details")} <span aria-hidden="true">&#x2197;&#xFE0E;</span>
           </Link>
         </> : <>
           <h2 id="upcoming-event-heading">{t(unavailable ? "errorTitle" : "emptyTitle")}<span>.</span></h2>
           <p className="upcoming-event__message">{t(unavailable ? "errorText" : "emptyText")}</p>
-          <Link className="button button--primary upcoming-event__cta" href="/events">{t("allEvents")} <span aria-hidden="true">↗</span></Link>
+          <Link className="button button--primary upcoming-event__cta" href="/events">{t("allEvents")} <span aria-hidden="true">&#x2197;&#xFE0E;</span></Link>
         </>}
       </div>
       <UpcomingEventPoster src={event?.poster_url ? imageUrl(event.poster_url) : null} alt={event ? t("poster", { name: event.name }) : ""} />

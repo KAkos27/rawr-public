@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { Suspense } from "react";
 import UpcomingEvent from "@/components/upcoming-event";
+import HeroAsciiArt from "@/components/hero-ascii-art";
+import AsciiDecoration from "@/components/ascii-decoration";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
@@ -68,6 +70,7 @@ export default async function Home({
         />
       )}
       <section className="hero">
+        <HeroAsciiArt />
         <div className="container hero__inner">
           <div className="hero__content">
             <p className="eyebrow">
@@ -80,12 +83,12 @@ export default async function Home({
             </h1>
             <p className="hero__description">{t("description")}</p>
             <Link className="button button--primary" href="/events">
-              {t("discover")} <span aria-hidden="true">↗</span>
+              {t("discover")} <span aria-hidden="true">&#x2197;&#xFE0E;</span>
             </Link>
           </div>
           <div className="hero__art" aria-hidden="true">
             <div className="hero__art-header">
-              <span>other_worlds / preview.exe</span>
+              <span>rawr_market / preview.exe</span>
               <span aria-hidden="true">— □ ×</span>
             </div>
             <span className="hero__art-label">RAW / R</span>
@@ -95,7 +98,7 @@ export default async function Home({
               preload
               sizes="(max-width: 700px) 65vw, 430px"
             />
-            <span className="hero__art-index">01 / THE COMMUNITY</span>
+            <span className="hero__art-index">01 / COMMUNITY</span>
             <span className="hero__art-glitch" />
           </div>
         </div>
@@ -122,6 +125,7 @@ export default async function Home({
             {t("meet2")}
             <span>.</span>
           </h2>
+          <AsciiDecoration variant="page" className="home-intro__art" />
           <div>
             <p>{t("intro")}</p>
             <Link className="text-link" href="/events">

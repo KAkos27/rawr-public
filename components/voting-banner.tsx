@@ -41,9 +41,9 @@ export default function VotingBanner({ initialEventId }: { initialEventId: numbe
   if (!eventId) return null;
   return <aside className="voting-banner" aria-label={t("label")}>
     <div className="container voting-banner__inner">
-      <p><span aria-hidden="true">✳</span> {t("message")}</p>
+      <p><span aria-hidden="true">&#x2733;&#xFE0E;</span> {t("message")}</p>
       <Link href={{ pathname: "/events/[id]", params: { id: String(eventId) }, hash: "competitors" }}>
-        {t("action")} <span aria-hidden="true">↗</span>
+        {t("action")} <span aria-hidden="true">&#x2197;&#xFE0E;</span>
       </Link>
     </div>
   </aside>;
