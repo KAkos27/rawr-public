@@ -1,4 +1,5 @@
 {
+  "VibeSwitcher": {"unstyled":"Remove styling","restore":"Restore RawR style"},
   "VoteBanner": {"label":"Voting open","message":"Outfit contest voting is open!","action":"Cast your vote"},
   "Upcoming": {"label":"Next event","date":"Date","location":"Location","details":"Event details","poster":"Poster for {name}","emptyTitle":"See you soon","emptyText":"There are no upcoming events announced right now. Explore our past events too!","errorTitle":"Back soon","errorText":"Events are temporarily unavailable. Please try again later.","allEvents":"Browse events","loading":"Loading events…"},
   "Fallback": {"notice": "Some event information is currently available in Hungarian only."},

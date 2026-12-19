@@ -53,5 +53,9 @@ export const pageArtwork = `.                     ::....:-=:
                                              -`;
 
 export default function PageAsciiArt() {
-  return <div className="page-ascii" aria-hidden="true"><pre>{pageArtwork}</pre></div>;
+  return (
+    <div className="page-ascii" aria-hidden="true">
+      <pre>{pageArtwork}</pre>
+    </div>
+  );
 }

@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import Nav from "@/components/nav";
 import Footer from "@/components/footer";
 import VotingBannerServer from "@/components/voting-banner-server";
+import VibeSwitcher from "@/components/vibe-switcher";
 import { routing } from "@/i18n/routing";
 import { absoluteSiteUrl, getSiteOrigin, SITE_NAME } from "@/lib/site";
 import "../globals.scss";
@@ -35,7 +36,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
   const t = await getTranslations({ locale, namespace: "Common" });
   return <html lang={locale} className={`${sans.variable} ${mono.variable}`}><body>
     <NextIntlClientProvider>
-      <a className="skip-link" href="#main">{t("skip")}</a><Suspense fallback={null}><VotingBannerServer /></Suspense><Nav /><main id="main">{children}</main><Footer />
+      <a className="skip-link" href="#main">{t("skip")}</a><Suspense fallback={null}><VotingBannerServer /></Suspense><Nav /><main id="main">{children}</main><Footer /><VibeSwitcher />
     </NextIntlClientProvider>
   </body></html>;
 }

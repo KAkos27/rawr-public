@@ -11,5 +11,12 @@ export default function AsciiDecoration({
   variant: keyof typeof artwork;
   className: string;
 }) {
-  return <div className={`ascii-decoration ascii-decoration--${variant} ${className}`} aria-hidden="true"><pre>{artwork[variant]}</pre></div>;
+  return (
+    <div
+      className={`ascii-decoration ascii-decoration--${variant} ${className}`}
+      aria-hidden="true"
+    >
+      <pre>{artwork[variant]}</pre>
+    </div>
+  );
 }

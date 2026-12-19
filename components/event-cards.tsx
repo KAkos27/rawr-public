@@ -7,7 +7,7 @@ import type { AppLocale } from "@/i18n/routing";
 
 export default async function EventCards() {
   await io();
-  const locale = await getLocale() as AppLocale;
+  const locale = (await getLocale()) as AppLocale;
   const events: Event[] = await getEvents(locale);
   const t = await getTranslations("Events");
 

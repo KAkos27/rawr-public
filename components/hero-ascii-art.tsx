@@ -72,5 +72,9 @@ export const heroArtwork = `@*                                               .  
 ..... . .... ............... . ..    .  . . ... ..  ................... ..  ...................`;
 
 export default function HeroAsciiArt() {
-  return <div className="hero-ascii" aria-hidden="true"><pre>{heroArtwork}</pre></div>;
+  return (
+    <div className="hero-ascii" aria-hidden="true">
+      <pre>{heroArtwork}</pre>
+    </div>
+  );
 }

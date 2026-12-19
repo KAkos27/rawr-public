@@ -214,7 +214,8 @@ export default async function EventDetails({
                       }}
                       aria-label={t("voteFor", { name: competitor.name })}
                     >
-                      {t("vote")} <span aria-hidden="true">&#x2197;&#xFE0E;</span>
+                      {t("vote")}{" "}
+                      <span aria-hidden="true">&#x2197;&#xFE0E;</span>
                     </Link>
                   )}
                 </div>

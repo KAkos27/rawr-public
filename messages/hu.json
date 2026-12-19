@@ -1,4 +1,5 @@
 {
+  "VibeSwitcher": {"unstyled":"Stílus kikapcsolása","restore":"RawR stílus visszaállítása"},
   "VoteBanner": {"label":"Nyitott szavazás","message":"Nyitva az outfitverseny szavazása!","action":"Szavazz te is"},
   "Upcoming": {"label":"Következő esemény","date":"Dátum","location":"Helyszín","details":"Esemény részletei","poster":"{name} plakátja","emptyTitle":"Hamarosan találkozunk","emptyText":"Jelenleg nincs meghirdetett közelgő esemény. Nézd meg korábbi eseményeinket is!","errorTitle":"Hamarosan visszatérünk","errorText":"Az események most átmenetileg nem érhetők el. Próbáld meg újra később.","allEvents":"Események áttekintése","loading":"Események betöltése…"},
   "Fallback": {"notice": "Az esemény egyes adatai jelenleg csak angolul érhetők el."},

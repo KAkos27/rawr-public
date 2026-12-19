@@ -47,5 +47,9 @@ export const footerArtwork = `.
                                           .:---::..`;
 
 export default function FooterAsciiArt() {
-  return <div className="site-footer__art" aria-hidden="true"><pre>{footerArtwork}</pre></div>;
+  return (
+    <div className="site-footer__art" aria-hidden="true">
+      <pre>{footerArtwork}</pre>
+    </div>
+  );
 }

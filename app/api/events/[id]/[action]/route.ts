@@ -3,9 +3,17 @@ import { backendUrl, isEventId } from "@/lib/backend";
 const HEADERS = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
 const MAX_BODY_BYTES = 4096;
 const ERROR_CODES = new Set([
-  "INVALID_REQUEST", "INVALID_EMAIL", "INVALID_CODE_FORMAT", "VOTING_UNAVAILABLE",
-  "CODE_ALREADY_REQUESTED", "INVALID_CODE", "VOTE_BUSY", "ALREADY_VOTED",
-  "TOO_MANY_ATTEMPTS", "CODE_EXPIRED", "INVALID_COMPETITOR",
+  "INVALID_REQUEST",
+  "INVALID_EMAIL",
+  "INVALID_CODE_FORMAT",
+  "VOTING_UNAVAILABLE",
+  "CODE_ALREADY_REQUESTED",
+  "INVALID_CODE",
+  "VOTE_BUSY",
+  "ALREADY_VOTED",
+  "TOO_MANY_ATTEMPTS",
+  "CODE_EXPIRED",
+  "INVALID_COMPETITOR",
 ]);
 
 function errorResponse(errorCode: string, status: number) {
@@ -48,7 +56,10 @@ export async function POST(
   if (!isEventId(id) || (action !== "vote-code" && action !== "vote")) {
     return errorResponse("INVALID_REQUEST", 404);
   }
-  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+  if (
+    request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
+    "application/json"
+  ) {
     return errorResponse("INVALID_REQUEST", 400);
   }
 
@@ -57,37 +68,53 @@ export async function POST(
     return errorResponse("INVALID_REQUEST", 400);
   }
   const input = data as Record<string, unknown>;
-  if (typeof input.email !== "string" || input.email.length > 254 || !input.email.trim()) {
+  if (
+    typeof input.email !== "string" ||
+    input.email.length > 254 ||
+    !input.email.trim()
+  ) {
     return errorResponse("INVALID_EMAIL", 400);
   }
   const email = input.email.trim();
   let body: Record<string, string | number> = { email };
   if (action === "vote") {
     if (
-      typeof input.code !== "string" || !/^[0-9]{6}$/.test(input.code) ||
-      typeof input.competitor_id !== "number" || !Number.isSafeInteger(input.competitor_id) ||
+      typeof input.code !== "string" ||
+      !/^[0-9]{6}$/.test(input.code) ||
+      typeof input.competitor_id !== "number" ||
+      !Number.isSafeInteger(input.competitor_id) ||
       input.competitor_id < 1
-    ) return errorResponse("INVALID_REQUEST", 400);
+    )
+      return errorResponse("INVALID_REQUEST", 400);
     body = { email, code: input.code, competitor_id: input.competitor_id };
   }
 
   try {
     const upstream = await fetch(backendUrl(`/api/events/${id}/${action}`), {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
       body: JSON.stringify(body),
       cache: "no-store",
       redirect: "error",
       signal: AbortSignal.timeout(30000),
     });
     const response: unknown = await upstream.json().catch(() => null);
-    if (upstream.ok && response && typeof response === "object" &&
-        typeof (response as Record<string, unknown>).message === "string") {
+    if (
+      upstream.ok &&
+      response &&
+      typeof response === "object" &&
+      typeof (response as Record<string, unknown>).message === "string"
+    ) {
       return Response.json({ ok: true }, { headers: HEADERS });
     }
     if (upstream.status >= 400 && upstream.status < 500) {
-      const errorCode = response && typeof response === "object"
-        ? (response as Record<string, unknown>).error_code : undefined;
+      const errorCode =
+        response && typeof response === "object"
+          ? (response as Record<string, unknown>).error_code
+          : undefined;
       if (typeof errorCode === "string" && ERROR_CODES.has(errorCode)) {
         return errorResponse(errorCode, upstream.status);
       }
@@ -95,7 +122,8 @@ export async function POST(
       if (action === "vote-code" && upstream.status === 409) {
         return errorResponse("CODE_ALREADY_REQUESTED", 409);
       }
-      if (upstream.status === 404) return errorResponse("VOTING_UNAVAILABLE", 404);
+      if (upstream.status === 404)
+        return errorResponse("VOTING_UNAVAILABLE", 404);
       return errorResponse("REQUEST_FAILED", upstream.status);
     }
     return errorResponse("OUTCOME_UNKNOWN", 502);
