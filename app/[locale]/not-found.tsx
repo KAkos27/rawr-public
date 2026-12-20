@@ -6,7 +6,7 @@ export default function NotFound() {
   const common = useTranslations("Common");
   return (
     <div className="container page-section">
-      <PageHeading artwork="footer">
+      <PageHeading>
         <p className="eyebrow">404</p>
         <h1>
           {t("title")}

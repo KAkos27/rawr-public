@@ -27,7 +27,7 @@ export default async function ContactPage({
   const common = await getTranslations({ locale, namespace: "Common" });
   return (
     <div className="container page-section info-page">
-      <PageHeading artwork="footer">
+      <PageHeading>
         <p className="eyebrow">
           <span /> RAW R / {t("title")}
         </p>

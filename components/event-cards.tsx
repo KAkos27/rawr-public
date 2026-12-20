@@ -4,6 +4,7 @@ import { getEvents } from "@/lib/backend";
 import { io } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { AppLocale } from "@/i18n/routing";
+import { eventDate } from "@/lib/events";
 
 export default async function EventCards() {
   await io();
@@ -17,8 +18,8 @@ export default async function EventCards() {
 
   return (
     <div className="event-grid">
-      {events.map((event) => (
-        <EventCard key={event.id} event={event} />
+      {[...events].sort((a, b) => eventDate(b.event_start).getTime() - eventDate(a.event_start).getTime()).map((event, index) => (
+        <EventCard key={event.id} event={event} index={index} />
       ))}
     </div>
   );

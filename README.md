@@ -2,6 +2,14 @@
 
 Magyar és angol nyelvű Next.js App Router frontend `next-intl` használatával. Az események és a hozzájuk tartozó képek a `rawr_market` Odoo-modul publikus API-jából származnak.
 
+## Figma újratervezés
+
+A `figma-redesign` ág a `design/design.json` és a mellékelt képernyőkép alapján készült. A régi stíluslapot új váltotta fel, a lebegő stíluskapcsoló megszűnt. A fejléc CRT-háttere, a wordmark, a rózsaszín szív és az öltözködési inspirációk képei a `public/redesign/` mappában vannak; a ruhaképek a megadott, már vágott assetek. Az eredeti `design/` forrásmappa változatlan.
+
+Az eseménylista plakátfala kizárólag az Odoo publikus plakátjait használja. A főoldali kollázs a következő esemény plakátját és az `event_images` első két elemét jeleníti meg. Hiányzó vagy hibás képnél jelzett helyőrző jelenik meg, nem másik esemény vagy statikus illusztráció. Az esemény időpontja, helyszíne és leírása szintén a backendből érkezik; a tervben szereplő konkrét belépőárak, szünetek és dátumok nem kerültek statikusan az oldalra.
+
+A böngészősávban látható `https://www.rawrmarket.hu/upcoming-event.html` a Figma-terv dekoratív szövege; nem route vagy átirányítás. A tényleges belső linkek továbbra is a kiválasztott nyelv lokalizált eseményútvonalaira mutatnak. A végleges SEO-origin kizárólag a lent dokumentált `SITE_URL` és `SITE_INDEXABLE` beállítástól függ.
+
 ## Nyelvek és útvonalak
 
 Az alapnyelv a magyar. A `/` tartósan a `/hu` címre irányít; a nyelv a közvetlenül elérhető URL része. A régi, nyelv nélküli útvonalak 308-as átirányítással vezetnek a megfelelő magyar változatra. A felület szövegei a `messages/hu.json` és `messages/en.json` fájlban, az útvonalak az `i18n/routing.ts` fájlban találhatók.

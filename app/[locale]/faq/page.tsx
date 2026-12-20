@@ -35,7 +35,7 @@ export default async function FaqPage({
   };
   return (
     <div className="container page-section info-page">
-      <PageHeading artwork="hero">
+      <PageHeading>
         <p className="eyebrow">
           <span /> RAW R / FAQ
         </p>

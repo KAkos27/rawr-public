@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { getEvent } from "@/lib/backend";
 import { eventDate, formatEventDate, imageUrl } from "@/lib/events";
 import { absoluteSiteUrl } from "@/lib/site";
-import AsciiDecoration from "@/components/ascii-decoration";
 import VhsImageFrame from "@/components/vhs-image-frame";
 
 export default async function EventDetails({
@@ -108,10 +107,6 @@ export default async function EventDetails({
               </div>
             )}
           </div>
-          <AsciiDecoration
-            variant="footer"
-            className="event-detail__header-art"
-          />
         </div>
         <div className="event-detail__poster">
           <Image

@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import EventCards from "@/components/event-cards";
-import PageHeading from "@/components/page-heading";
 import type { AppLocale } from "@/i18n/routing";
 import { contentPageMetadata } from "@/lib/page-metadata";
 
@@ -24,18 +23,16 @@ export default async function EventsPage({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Events" });
+  const wall = await getTranslations({ locale, namespace: "PosterWall" });
   return (
-    <div className="container page-section">
-      <PageHeading>
-        <p className="eyebrow">
-          <span /> RAW R / EVENTS
-        </p>
-        <h1>
-          {t("title")}
-          <span>.</span>
-        </h1>
-        <p>{t("intro")}</p>
-      </PageHeading>
+    <div className="poster-wall">
+      <div className="poster-wall__inner">
+      <header className="poster-wall__heading">
+        <p className="poster-wall__kicker">● {wall("kicker")}</p>
+        <h1>{wall("title")}</h1>
+        <p>{wall("description")}</p>
+        <span className="poster-wall__sticker">{wall("issue")}</span>
+      </header>
       <Suspense
         fallback={
           <p className="notice" role="status">
@@ -45,6 +42,8 @@ export default async function EventsPage({
       >
         <EventCards />
       </Suspense>
+      <div className="poster-wall__colophon"><div><strong>RAWR MARKET</strong><small>{wall("tagline")}</small></div><span>{wall("location")}</span></div>
+      </div>
     </div>
   );
 }
