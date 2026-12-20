@@ -6,7 +6,11 @@ Magyar és angol nyelvű Next.js App Router frontend `next-intl` használatával
 
 A `figma-redesign` ág a `design/design.json` és a mellékelt képernyőkép alapján készült. A régi stíluslapot új váltotta fel, a lebegő stíluskapcsoló megszűnt. A fejléc CRT-háttere, a wordmark, a rózsaszín szív és az öltözködési inspirációk képei a `public/redesign/` mappában vannak; a ruhaképek a megadott, már vágott assetek. Az eredeti `design/` forrásmappa változatlan.
 
-Az eseménylista plakátfala kizárólag az Odoo publikus plakátjait használja. A főoldali kollázs a következő esemény plakátját és az `event_images` első két elemét jeleníti meg. Hiányzó vagy hibás képnél jelzett helyőrző jelenik meg, nem másik esemény vagy statikus illusztráció. Az esemény időpontja, helyszíne és leírása szintén a backendből érkezik; a tervben szereplő konkrét belépőárak, szünetek és dátumok nem kerültek statikusan az oldalra.
+Az eseménylista plakátfala kizárólag az Odoo publikus plakátjait használja. A főoldali kollázs a következő esemény plakátját és a `promo_images` első két elemét jeleníti meg. Hiányzó vagy hibás képnél jelzett helyőrző jelenik meg, nem másik esemény vagy statikus illusztráció. Az esemény időpontja, helyszíne és leírása szintén a backendből érkezik; a tervben szereplő konkrét belépőárak, szünetek és dátumok nem kerültek statikusan az oldalra.
+
+A Fit Lab szerverkomponens marad: az inspirációk és a hangulatgombok natív rádiómezőkkel választhatók, a visszajelzést és az előnézet színváltását CSS adja. A modell képe változatlan stílusinspiráció, a választás nem generál új öltözéket.
+
+Az egyedi eseményoldal egy Y2K esemény-mikrooldal: plakátkollázs, dátum-/helyszínkártya, szekciókra mutató gyorslinkek és világos scrapbook/VHS képkeretek. A promó-, galéria- és versenyzőszekciók csak tényleges tartalomnál jelennek meg; a szavazás továbbra is az Odoo nyitottsági állapotát követi. A képek és szövegek a meglévő publikus API-ból érkeznek.
 
 A plakátfal a `design/concrete/` eredeti bal/középső/jobb paneljeit használja a Figma 28%-os sötét rétegével. Mobilon egy teljes szélességű panel jelenik meg; hosszabb eseménylistán a textúra függőlegesen ismétlődik, az arányai megtartásával.
 

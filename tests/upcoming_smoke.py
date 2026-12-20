@@ -20,7 +20,9 @@ def item(event_id, start, name, published=True):
         'id': event_id, 'name': name, 'location': 'Budapest teszthelyszín',
         'event_start': start, 'event_end': start, 'description': None,
         'poster_url': f'/web/image/rawr.event/{event_id}/poster',
-        'promo_images': [], 'event_images': [], 'competitors': [],
+        'promo_images': ['/web/image/rawr.event.promo.image/31/image', '/web/image/rawr.event.promo.image/32/image'] if event_id == 3 else [],
+        'event_images': ['/web/image/rawr.event.image/41/image', '/web/image/rawr.event.image/42/image'] if event_id == 3 else [],
+        'competitors': [],
         'published': published,
     }
 
@@ -93,6 +95,9 @@ class Visible(HTMLParser):
         self.text = ''
         self.links = []
         self.times = []
+        self.images = []
+        self.cta_text = []
+        self._cta = False
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -100,16 +105,25 @@ class Visible(HTMLParser):
             self.hidden = True
         elif tag == 'a':
             self.links.append(attrs.get('href'))
+            self._cta = 'upcoming-event__cta' in attrs.get('class', '').split()
+            if self._cta:
+                self.cta_text.append('')
         elif tag == 'time':
             self.times.append(attrs.get('datetime'))
+        elif tag == 'img':
+            self.images.append(attrs.get('src'))
 
     def handle_endtag(self, tag):
         if tag in ('script', 'style'):
             self.hidden = False
+        if tag == 'a':
+            self._cta = False
 
     def handle_data(self, data):
         if not self.hidden:
             self.text += data
+            if self._cta:
+                self.cta_text[-1] += data
 
 
 def page(path):
@@ -129,10 +143,15 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 try:
     hu = page('/hu')
     assert 'Közeli esemény' in hu.text and '/hu/esemenyek/3' in hu.links
+    assert {'/media/promo/31', '/media/promo/32'} <= set(hu.images)
+    assert '/media/gallery/41' not in hu.images
+    assert any('ESEMÉNY RÉSZLETEI' in text for text in hu.cta_text)
     assert dt.datetime.fromisoformat(hu.times[0].replace('Z', '+00:00')).astimezone(ZoneInfo('Europe/Budapest')).strftime('%H:%M') in hu.text
     assert 'Későbbi esemény' not in hu.text and 'Már elkezdődött' not in hu.text and 'Nem publikus esemény' not in hu.text
     en = page('/en')
     assert 'Nearest event' in en.text and '/en/events/3' in en.links
+    assert any('EVENT DETAILS' in text for text in en.cta_text)
+    assert all('EXPLORE EVENTS' not in text for text in en.cta_text)
     assert 'hu' in state['languages'] and 'en' in state['languages']
 
     state['mode'] = 'date-only'

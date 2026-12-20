@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import Image from "next/image";
 
 export default function VotingBanner({
   initialEventId,
@@ -60,9 +61,8 @@ export default function VotingBanner({
   return (
     <aside className="voting-banner" aria-label={t("label")}>
       <div className="container voting-banner__inner">
-        <p>
-          <span aria-hidden="true">&#x2733;&#xFE0E;</span> {t("message")}
-        </p>
+        <span className="voting-banner__icon"><Image src="/redesign/ribbon-star.png" alt="" width={24} height={24} unoptimized /></span>
+        <div className="voting-banner__copy"><span className="voting-banner__badge">{t("label")}</span><p>{t("message")}</p></div>
         <Link
           href={{
             pathname: "/events/[id]",
