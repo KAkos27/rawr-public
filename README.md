@@ -8,6 +8,10 @@ A `figma-redesign` ág a `design/design.json` és a mellékelt képernyőkép al
 
 Az eseménylista plakátfala kizárólag az Odoo publikus plakátjait használja. A főoldali kollázs a következő esemény plakátját és az `event_images` első két elemét jeleníti meg. Hiányzó vagy hibás képnél jelzett helyőrző jelenik meg, nem másik esemény vagy statikus illusztráció. Az esemény időpontja, helyszíne és leírása szintén a backendből érkezik; a tervben szereplő konkrét belépőárak, szünetek és dátumok nem kerültek statikusan az oldalra.
 
+A plakátfal a `design/concrete/` eredeti bal/középső/jobb paneljeit használja a Figma 28%-os sötét rétegével. Mobilon egy teljes szélességű panel jelenik meg; hosszabb eseménylistán a textúra függőlegesen ismétlődik, az arányai megtartásával.
+
+A plakátoldal retró keresősávja natív GET-űrlappal működik, a szűrést a szerver végzi. A `q` az eseménynévre és helyszínre keres (ékezetektől és kis-/nagybetűktől függetlenül), a `period=upcoming|past` az időszak, a `sort=oldest|newest` a kezdési dátum szerinti rendezés. A beállítások az URL-ben maradnak, az alaphelyzet gomb a nyelvhelyes, szűretlen listára vezet. Az esemény a befejezéséig aktuális; csak dátumot tartalmazó adatnál a budapesti mai nap még aktuálisnak számít. Új backendvégpont és külön kliensoldali szűrőkód nem szükséges; a Next.js streamingelt oldaltartalmának megjelenítéséhez továbbra is JavaScript kell. A canonical továbbra is az adott nyelvű alap-listaoldalra mutat.
+
 A böngészősávban látható `https://www.rawrmarket.hu/upcoming-event.html` a Figma-terv dekoratív szövege; nem route vagy átirányítás. A tényleges belső linkek továbbra is a kiválasztott nyelv lokalizált eseményútvonalaira mutatnak. A végleges SEO-origin kizárólag a lent dokumentált `SITE_URL` és `SITE_INDEXABLE` beállítástól függ.
 
 ## Nyelvek és útvonalak

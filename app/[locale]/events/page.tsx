@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import EventCards from "@/components/event-cards";
 import type { AppLocale } from "@/i18n/routing";
 import { contentPageMetadata } from "@/lib/page-metadata";
+import type { EventSearchParams } from "@/lib/event-filters";
 
 export async function generateMetadata({
   params,
@@ -18,8 +19,10 @@ export async function generateMetadata({
 }
 export default async function EventsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: AppLocale }>;
+  searchParams: Promise<EventSearchParams>;
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Events" });
@@ -40,7 +43,7 @@ export default async function EventsPage({
           </p>
         }
       >
-        <EventCards />
+        <EventCards searchParams={searchParams} />
       </Suspense>
       <div className="poster-wall__colophon"><div><strong>RAWR MARKET</strong><small>{wall("tagline")}</small></div><span>{wall("location")}</span></div>
       </div>

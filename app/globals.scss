@@ -115,6 +115,37 @@ p, h1, h2, h3, figure { margin: 0; }
 .browser-chrome__meter { display: flex; gap: 2px; margin-left: auto; margin-right: 8px; }
 .browser-chrome__meter i { width: 5px; height: 7px; background: #9c8b9b; }
 .browser-chrome__meter i:nth-child(-n + 3) { background: #9daa75; }
+.poster-filter { margin: 8px 0 34px; }
+.poster-filter__edition { padding-right: 4px; color: #ffe4f2; font: 10px var(--font-interface-mono), monospace; }
+.poster-filter__toolbar { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(165px, .55fr) minmax(145px, .45fr) auto; align-items: end; gap: 12px; padding: 12px; }
+.poster-filter__search, .poster-filter__select { display: grid; gap: 6px; min-width: 0; font-size: 12px; }
+.poster-filter__input-frame { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 34px; padding-left: 7px; border: 2px solid; border-color: #817a7d #fff #fff #817a7d; background: #fffefb; box-shadow: inset 1px 1px #c5bfc2; }
+.poster-filter__input-frame > svg { flex: 0 0 17px; width: 17px; height: 17px; color: #745a76; }
+.poster-filter input { min-width: 0; width: 100%; min-height: 30px; padding: 5px 7px 5px 0; border: 0; border-radius: 0; background: transparent; color: #2b2029; font: 13px Tahoma, Verdana, sans-serif; }
+.poster-filter input::placeholder { color: #6f656d; }
+.poster-filter select { width: 100%; min-width: 0; min-height: 34px; padding: 5px 7px; border: 2px solid; border-color: #fff #77726f #77726f #fff; border-radius: 0; background: #eeebe4; color: #2b2029; font: 12px Tahoma, Verdana, sans-serif; }
+.poster-filter__actions { display: flex; align-items: center; gap: 9px; }
+.poster-filter__apply, .poster-filter__reset { min-height: 34px; padding: 5px 10px; color: #30272e; font: 12px Tahoma, Verdana, sans-serif; cursor: pointer; }
+.poster-filter__apply { font-weight: 700; }
+.poster-filter__apply:hover, .poster-filter__reset:hover { filter: brightness(1.05); }
+.poster-filter__reset svg { width: 17px; height: 17px; color: #546882; }
+.poster-filter :is(input, select, button, a):focus-visible { outline-color: #753766; outline-width: 2px; }
+.poster-filter__hint { margin-left: auto; }
+.poster-filter__empty { margin-bottom: 30px; }
+@media (max-width: 1100px) {
+  .poster-filter__toolbar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .poster-filter__search, .poster-filter__actions { grid-column: 1 / -1; }
+  .poster-filter__actions { justify-content: flex-end; }
+}
+@media (max-width: 600px) {
+  .poster-filter__toolbar { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 10px; }
+  .poster-filter input, .poster-filter select { min-height: 38px; font-size: 16px; }
+  .poster-filter__actions { justify-content: space-between; }
+  .poster-filter__apply, .poster-filter__reset { flex: 1; min-height: 38px; font-size: 13px; }
+  .poster-filter__edition { display: none; }
+  .poster-filter .browser-chrome__statusbar { flex-wrap: wrap; gap: 4px; }
+  .poster-filter__hint { width: 100%; margin-left: 0; }
+}
 .upcoming-event__inner { width: min(100% - 80px, 1360px); margin: auto; padding: 36px 0 48px; }
 .upcoming-event__label { color: #791044; font: 700 15px var(--font-geist-mono), monospace; letter-spacing: .1em; }
 .upcoming-event h2 { margin-top: 12px; color: #d5006b; font: 900 clamp(52px, 7vw, 105px)/.86 var(--font-display), Impact, sans-serif; text-transform: uppercase; letter-spacing: -.025em; overflow-wrap: anywhere; text-shadow: 3px 3px #8f003f; }
@@ -189,7 +220,18 @@ p, h1, h2, h3, figure { margin: 0; }
 
 /* Events: wheat-pasted posters on a charcoal wall */
 .poster-wall { position: relative; isolation: isolate; overflow: hidden; background: #45423e; }
-.poster-wall::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#09080766, #09080788), url("/hero-noise.svg") repeat; background-size: auto, 240px; opacity: .92; }
+.poster-wall::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  // The exported panels already contain Figma's 91% image opacity.
+  background-image: linear-gradient(#09080747, #09080747), url("/redesign/concrete-left.png"), url("/redesign/concrete-center.png"), url("/redesign/concrete-right.png");
+  background-position: 0 0, left top, center top, right top;
+  background-size: auto, calc(100% / 3 + 1px) auto, calc(100% / 3 + 1px) auto, calc(100% / 3 + 1px) auto;
+  background-repeat: no-repeat, repeat-y, repeat-y, repeat-y;
+}
 .poster-wall__inner { width: min(100% - 152px, 1288px); margin: auto; }
 .poster-wall__heading { position: relative; padding: 42px 0 34px; }
 .poster-wall__kicker { color: #f8b1dd; font: 700 13px var(--font-geist-mono), monospace; letter-spacing: .12em; }
@@ -382,6 +424,12 @@ p, h1, h2, h3, figure { margin: 0; }
   .fit-lab__style > span { width: 52px; min-height: 28px; font-size: 9px; }
   .upcoming-event__heart--poster, .upcoming-event__heart--photo { right: -6px; }
   .poster-wall__inner { width: calc(100% - 40px); }
+  .poster-wall::before {
+    background-image: linear-gradient(#09080747, #09080747), url("/redesign/concrete-left.png");
+    background-position: 0 0, center top;
+    background-size: auto, 100% auto;
+    background-repeat: no-repeat, repeat-y;
+  }
   .poster-wall__heading { padding-top: 35px; }
   .poster-wall__heading h1 { max-width: 90%; font-size: clamp(62px, 14vw, 90px); }
   .poster-wall__heading > p:last-of-type { max-width: 75%; font-size: 14px; }

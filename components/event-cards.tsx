@@ -4,23 +4,30 @@ import { getEvents } from "@/lib/backend";
 import { io } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { AppLocale } from "@/i18n/routing";
-import { eventDate } from "@/lib/events";
+import PosterFilters from "@/components/poster-filters";
+import { filterEvents, readEventFilters, type EventSearchParams } from "@/lib/event-filters";
 
-export default async function EventCards() {
+export default async function EventCards({ searchParams }: { searchParams: Promise<EventSearchParams> }) {
   await io();
   const locale = (await getLocale()) as AppLocale;
   const events: Event[] = await getEvents(locale);
   const t = await getTranslations("Events");
-
-  if (events.length === 0) {
-    return <p className="notice">{t("empty")}</p>;
-  }
+  const filterText = await getTranslations("PosterFilters");
+  const filters = readEventFilters(await searchParams);
+  const filtered = filterEvents(events, filters, new Date());
 
   return (
-    <div className="event-grid">
-      {[...events].sort((a, b) => eventDate(b.event_start).getTime() - eventDate(a.event_start).getTime()).map((event, index) => (
-        <EventCard key={event.id} event={event} index={index} />
-      ))}
-    </div>
+    <>
+      <PosterFilters locale={locale} filters={filters} count={filtered.length} total={events.length} />
+      <section id="poster-results" aria-label={filterText("results")}>
+        {filtered.length === 0 ? (
+          <p className="notice poster-filter__empty">{events.length === 0 ? t("empty") : filterText("noResults")}</p>
+        ) : (
+          <div className="event-grid">
+            {filtered.map((event, index) => <EventCard key={event.id} event={event} index={index} />)}
+          </div>
+        )}
+      </section>
+    </>
   );
 }
